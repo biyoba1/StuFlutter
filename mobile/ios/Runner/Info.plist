@@ -68,12 +68,16 @@
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<key>GIDClientID</key>
+	<string>528078035366-nrkb6tc1gl4m3df8p8i644v815652m9g.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>studentslab</string>
+				<string>com.googleusercontent.apps.528078035366-nrkb6tc1gl4m3df8p8i644v815652m9g</string>
+				<string>app-1-528078035366-ios-7f28044be8f9f05aad1767</string>
 			</array>
 		</dict>
 	</array>

@@ -59,6 +59,20 @@ jobs:
           fi
       - run: flutter pub get --enforce-lockfile
         working-directory: mobile
+      - name: Restore StuFlutter debug signing key
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.STUFLUTTER_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            exit 0
+          fi
+          umask 077
+          android_user_dir="${ANDROID_USER_HOME:-$HOME/.android}"
+          mkdir -p "$android_user_dir"
+          install -m 600 /dev/null "$android_user_dir/debug.keystore"
+          printf '%s' "$DEBUG_KEYSTORE_B64" | base64 --decode > "$android_user_dir/debug.keystore"
+          keytool -list -keystore "$android_user_dir/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
       - run: flutter build apk --debug --no-pub
         working-directory: mobile
       - uses: actions/upload-artifact@v4

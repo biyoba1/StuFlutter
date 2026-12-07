@@ -36,6 +36,10 @@ node preview.cjs
 
 ## 3. Firebase
 
+Веб-демо и Flutter используют проект `stuflutter`. В нём включён вход через Google и GitHub, а домен `biyoba1.github.io` добавлен в список разрешённых. Учебные записи хранятся в ветке `lab_students` базы Realtime Database в регионе `europe-west1`. Для этой базы опубликованы правила из `setup/database.rules.json`. [Проект в Firebase Console](https://console.firebase.google.com/project/stuflutter/overview).
+
+Чтобы подключить собственный проект, выполните следующие шаги.
+
 1. В [Firebase Console](https://console.firebase.google.com/) войдите в Google, создайте проект и выберите **Project settings → Your apps → Web (`</>`) → Register app**. Analytics для задания можно оставить выключенным.
 2. Создайте **Realtime Database** в Locked mode. На вкладке **Rules** опубликуйте `setup/database.rules.json` для нового проекта. В существующем проекте добавьте ветку `lab_students` к своим правилам, сохранив правила других веток. Для ограничения прав на `lab_students` корень не должен предоставлять широкий доступ. Правила из примера позволяют вошедшим читать учебный список и создавать новые записи с тремя полями.
 3. Скопируйте `firebaseConfig` своего Web App в `config.firebase` внутри `docs/app.js`. Включите в него `databaseURL` из Realtime Database.
@@ -63,12 +67,12 @@ node preview.cjs
 В `mobile` находятся код приложения и зависимости. Для Android нужны Flutter SDK, Android SDK и эмулятор или телефон. Для iOS нужны macOS и Xcode.
 
 1. Выполните `flutter pub get` из папки `mobile`. Проекты Android и iOS уже находятся в репозитории.
-2. Для Android уже указана публичная конфигурация проекта `studyflutter-6a402`. При сборке со своим Firebase-проектом зарегистрируйте Android App с package name `org.studentlab.students_lab`, положите `google-services.json` в `mobile/android/app/` или задайте его содержимое в секрете Actions `FIREBASE_ANDROID_CONFIG`. Firebase Auth для Google нужно добавить SHA-1/SHA-256 того сертификата, которым подписан устанавливаемый APK. Для iOS зарегистрируйте Bundle ID `org.studentlab.studentsLab`, добавьте `GoogleService-Info.plist` в цель Runner и внесите значение `REVERSED_CLIENT_ID` в URL Types для Google.
+2. Для Android указана публичная конфигурация проекта `stuflutter`. При сборке со своим Firebase-проектом зарегистрируйте Android App с package name `org.studentlab.students_lab`, положите `google-services.json` в `mobile/android/app/` или задайте его содержимое в секрете Actions `FIREBASE_ANDROID_CONFIG`. Для входа через Google добавьте в настройки Android-приложения в Firebase отпечатки SHA-1 и SHA-256 сертификата, которым подписан APK. GitHub Actions подписывает debug-сборки из `main` постоянным ключом из секрета репозитория `STUFLUTTER_DEBUG_KEYSTORE_B64` (debug-keystore в Base64). При локальной сборке используется сертификат разработчика. Для iOS приложение `org.studentlab.studentsLab` зарегистрировано в том же проекте. При переходе на другой проект замените `GoogleService-Info.plist` в цели Runner и обновите идентификатор Google и URL-схемы входа в `Runner/Info.plist`.
 3. Добавьте `studentslab://auth` в **Supabase → Authentication → URL Configuration → Redirect URLs**. Этот адрес уже внесён в конфигурацию Android и iOS.
 4. Для проекта из репозитория запустите `flutter run -d chrome` или `flutter run` с Android-устройством. При запуске с собственными сервисами переопределите публичную конфигурацию из `mobile/lib/core/config/app_config.dart`. Параметр `GOOGLE_SERVER_CLIENT_ID` содержит Web OAuth Client ID Google, если он не подхватывается из платформенной конфигурации.
 
 ```powershell
-flutter run --dart-define=FIREBASE_DATABASE_URL=https://studyflutter-6a402-default-rtdb.europe-west1.firebasedatabase.app --dart-define=GOOGLE_SERVER_CLIENT_ID=REPLACE.apps.googleusercontent.com --dart-define=OAUTH_URL=https://oauth.example.com
+flutter run --dart-define=FIREBASE_DATABASE_URL=https://stuflutter-default-rtdb.europe-west1.firebasedatabase.app --dart-define=GOOGLE_SERVER_CLIENT_ID=REPLACE.apps.googleusercontent.com --dart-define=OAUTH_URL=https://oauth.example.com
 ```
 
 [Flutter и Firebase](https://firebase.google.com/docs/flutter/setup) · [Вход через провайдеров во Flutter](https://firebase.google.com/docs/auth/flutter/federated-auth) · [Глубокие ссылки Supabase](https://supabase.com/docs/guides/auth/native-mobile-deep-linking)
