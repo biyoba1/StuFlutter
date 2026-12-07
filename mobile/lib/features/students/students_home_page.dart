@@ -345,20 +345,48 @@ class _StudentsHomePageState extends State<StudentsHomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: Icon(
-        Icons.school_rounded,
-        color: Theme.of(context).colorScheme.primary,
-      ),
-      title: const Text(
-        'StuFlutter',
-        style: TextStyle(fontWeight: FontWeight.w700),
+      titleSpacing: 20,
+      title: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              gradient: StuTheme.heroGradient,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.school_rounded,
+              size: 19,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Text(
+            'StuFlutter',
+            style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.3),
+          ),
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).push<void>(
-            MaterialPageRoute(builder: (_) => const UsersHttpPage()),
+        Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: FilledButton.tonalIcon(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const UsersHttpPage()),
+            ),
+            icon: const Icon(Icons.cloud_download_outlined, size: 18),
+            label: const Text('HTTP · GetX'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 38),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              backgroundColor: StuTheme.avatarBg,
+              foregroundColor: StuTheme.seed,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
           ),
-          child: const Text('HTTP · GetX'),
         ),
       ],
     ),
@@ -366,21 +394,64 @@ class _StudentsHomePageState extends State<StudentsHomePage> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            Text(
-              'Студенты',
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: StuTheme.ink,
+            Container(
+              margin: const EdgeInsets.only(bottom: 18),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: StuTheme.heroGradient,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x38312e81),
+                    blurRadius: 28,
+                    offset: Offset(0, 14),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x28ffffff),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      live ? 'Realtime синхронизация' : 'Ручное обновление',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Студенты',
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: -0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Ваша учебная группа в одном месте — сравнивайте ручное обновление и Realtime.',
+                    style: TextStyle(
+                      color: Color(0xdcffffff),
+                      fontSize: 14.5,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Ваша учебная группа в одном месте.',
-              style: TextStyle(color: StuTheme.muted),
-            ),
-            const SizedBox(height: 24),
             SectionCard(
               title: 'Подключение',
               icon: Icons.storage_rounded,
@@ -557,10 +628,9 @@ class _StudentsHomePageState extends State<StudentsHomePage> {
                 ],
               ),
               SectionCard(
-                title: live
-                    ? 'Список студентов · ${rows.length}'
-                    : 'Список студентов',
+                title: 'Список студентов',
                 icon: Icons.groups_outlined,
+                badge: live ? '${rows.length}' : null,
                 children: [
                   FilledButton.icon(
                     onPressed: busy ? null : openAddStudent,
@@ -596,15 +666,47 @@ class _StudentsHomePageState extends State<StudentsHomePage> {
             ],
             if (busy) const LinearProgressIndicator(),
             if (message != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  message!,
-                  style: TextStyle(
+              Container(
+                margin: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: messageIsError
+                      ? const Color(0xfffef2f2)
+                      : StuTheme.avatarBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
                     color: messageIsError
-                        ? Theme.of(context).colorScheme.error
-                        : Theme.of(context).colorScheme.primary,
+                        ? const Color(0xfffecaca)
+                        : const Color(0xffc7d2fe),
                   ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      messageIsError
+                          ? Icons.error_outline_rounded
+                          : Icons.info_outline_rounded,
+                      size: 20,
+                      color: messageIsError
+                          ? Theme.of(context).colorScheme.error
+                          : StuTheme.seed,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        message!,
+                        style: TextStyle(
+                          color: messageIsError
+                              ? Theme.of(context).colorScheme.error
+                              : StuTheme.ink,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -626,26 +728,61 @@ class _StudentsHomePageState extends State<StudentsHomePage> {
     return Column(
       children: [
         for (final row in students)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: StuTheme.surfaceSoft,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: StuTheme.border),
+            ),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 4,
-              ),
-              tileColor: StuTheme.background,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                horizontal: 14,
+                vertical: 6,
               ),
               leading: CircleAvatar(
                 backgroundColor: StuTheme.avatarBg,
-                child: Icon(
-                  Icons.person_outline_rounded,
-                  color: Theme.of(context).colorScheme.primary,
+                foregroundColor: StuTheme.seed,
+                child: Text(
+                  row['name'].toString().trim().isEmpty
+                      ? '?'
+                      : row['name']
+                            .toString()
+                            .trim()
+                            .substring(0, 1)
+                            .toUpperCase(),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
-              title: Text(row['name'].toString()),
-              subtitle: Text('${row['major']} · выпуск ${row['gradYear']}'),
+              title: Text(
+                row['name'].toString(),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: StuTheme.ink,
+                ),
+              ),
+              subtitle: Text(
+                row['major'].toString(),
+                style: const TextStyle(color: StuTheme.muted),
+              ),
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: StuTheme.chipBg,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${row['gradYear']}',
+                  style: const TextStyle(
+                    color: StuTheme.chipInk,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
           ),
       ],

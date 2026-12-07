@@ -87,6 +87,9 @@ class _UsersHttpPageState extends State<UsersHttpPage> {
               SectionCard(
                 title: 'Тестовые пользователи (JSONPlaceholder)',
                 icon: Icons.cloud_download_outlined,
+                badge: controller.users.isEmpty
+                    ? null
+                    : '${controller.users.length}',
                 children: [
                   OutlinedButton.icon(
                     onPressed: controller.loading.value ? null : controller.load,
@@ -117,25 +120,35 @@ class _UsersHttpPageState extends State<UsersHttpPage> {
                   ],
                   if (controller.users.isNotEmpty) const SizedBox(height: 16),
                   for (final name in controller.users)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: StuTheme.surfaceSoft,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: StuTheme.border),
+                      ),
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
+                          horizontal: 14,
                           vertical: 4,
-                        ),
-                        tileColor: StuTheme.background,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
                         ),
                         leading: CircleAvatar(
                           backgroundColor: StuTheme.avatarBg,
-                          child: Icon(
-                            Icons.person_outline_rounded,
-                            color: Theme.of(context).colorScheme.primary,
+                          foregroundColor: StuTheme.seed,
+                          child: Text(
+                            name.trim().isEmpty
+                                ? '?'
+                                : name.trim().substring(0, 1).toUpperCase(),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
-                        title: Text(name),
+                        title: Text(
+                          name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: StuTheme.ink,
+                          ),
+                        ),
                       ),
                     ),
                 ],
