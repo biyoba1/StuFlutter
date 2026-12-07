@@ -18,7 +18,7 @@ const googleClient = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 const androidDemoGoogleClient =
     '188817309892-4finbmak0vqf650du3in2sc69omsu3m5.apps.googleusercontent.com';
 
-// Firebase Web App uses public client identifiers, also used by docs/index.html.
+// Firebase Web App public client identifiers (shared with docs/app.js).
 const firebaseWebOptions = FirebaseOptions(
   apiKey: String.fromEnvironment(
     'FIREBASE_WEB_API_KEY',
@@ -43,8 +43,7 @@ const firebaseWebOptions = FirebaseOptions(
   databaseURL: databaseUrl,
 );
 
-// Public identifiers from the Android app already registered for the demo.
-// A local google-services.json, when supplied, takes priority over these.
+// Public Android fallback identifiers when local google-services.json is absent.
 const firebaseAndroidDemoOptions = FirebaseOptions(
   apiKey: 'AIzaSyDQ79nAxfzk8B7Gu64OQnwHg7F-GTCajuw',
   appId: '1:188817309892:android:d0d168bf6770471491c991',

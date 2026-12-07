@@ -30,7 +30,7 @@ node preview.cjs
 По умолчанию веб-версия и Flutter подключаются к [проекту biyoba1](https://supabase.com/dashboard/project/hrehlbrtngybrxpldant). Данные находятся в таблице `public.lab_students`. В клиентском коде используется только публичный publishable key; пароль PostgreSQL не нужен для запуска приложения и не хранится в репозитории. Для Flutter параметры `SUPABASE_URL` и `SUPABASE_KEY` позволяют переопределить проект.
 
 1. Создайте проект в [Supabase Dashboard](https://supabase.com/dashboard). В SQL Editor выполните `setup/supabase.sql`. Скрипт создаёт отдельную таблицу `public.lab_students`, выдаёт вошедшим пользователям права на чтение и добавление, включает RLS и добавляет таблицу в публикацию `supabase_realtime`.
-2. Укажите Project URL и publishable key в `config.supabaseUrl` и `config.supabaseKey` внутри `docs/index.html`.
+2. Укажите Project URL и publishable key в `config.supabaseUrl` и `config.supabaseKey` внутри `docs/app.js`.
 3. В **Authentication → URL Configuration** укажите адрес сайта и разрешите возврат на адрес страницы. При точной настройке добавьте варианты URL с `?cloud=1&mode=supabase-manual` и `?cloud=1&mode=supabase-live`. Для Flutter Web добавьте `https://biyoba1.github.io/StuFlutter/flutter/`, для Flutter на телефоне — `studentslab://auth`.
 4. В **Authentication → Sign In / Providers** используется Email. Подтверждение email остаётся включённым. Для отправки писем произвольным пользователям настройте собственный SMTP; встроенный почтовый сервис Supabase предназначен для ограниченного тестирования. Вариант Supabase в приложении использует email и пароль; настройки социальных провайдеров для него не нужны.
 
@@ -38,7 +38,7 @@ node preview.cjs
 
 1. В [Firebase Console](https://console.firebase.google.com/) войдите в Google, создайте проект и выберите **Project settings → Your apps → Web (`</>`) → Register app**. Analytics для задания можно оставить выключенным.
 2. Создайте **Realtime Database** в Locked mode. На вкладке **Rules** опубликуйте `setup/database.rules.json` для нового проекта. В существующем проекте добавьте ветку `lab_students` к своим правилам, сохранив правила других веток. Для ограничения прав на `lab_students` корень не должен предоставлять широкий доступ. Правила из примера позволяют вошедшим читать учебный список и создавать новые записи с тремя полями.
-3. Скопируйте `firebaseConfig` своего Web App в `config.firebase` внутри `docs/index.html`. Включите в него `databaseURL` из Realtime Database.
+3. Скопируйте `firebaseConfig` своего Web App в `config.firebase` внутри `docs/app.js`. Включите в него `databaseURL` из Realtime Database.
 4. В **Authentication → Sign-in method** включите Google и GitHub. Для GitHub настройте OAuth-приложение и Firebase callback вида `https://PROJECT.firebaseapp.com/__/auth/handler`. В **Authentication → Settings → Authorized domains** добавьте `USERNAME.github.io`, а для локального облачного запуска добавьте имя хоста, которое используете в браузере. [Google](https://firebase.google.com/docs/auth/web/google-signin) · [GitHub](https://firebase.google.com/docs/auth/web/github-auth).
 5. Используйте собственные проекты. На скриншотах преподавателя видны пример конфигурации и база `students`, а в этом проекте используется отдельная ветка `lab_students`. В клиентский HTML помещается публичная конфигурация. Сервисный ключ Firebase и OAuth-секреты хранятся на сервере или в кабинетах провайдеров.
 
@@ -65,7 +65,7 @@ node preview.cjs
 1. Выполните `flutter pub get` из папки `mobile`. Проекты Android и iOS уже находятся в репозитории.
 2. Для Android уже указана публичная конфигурация проекта `studyflutter-6a402`. При сборке со своим Firebase-проектом зарегистрируйте Android App с package name `org.studentlab.students_lab`, положите `google-services.json` в `mobile/android/app/` или задайте его содержимое в секрете Actions `FIREBASE_ANDROID_CONFIG`. Firebase Auth для Google нужно добавить SHA-1/SHA-256 того сертификата, которым подписан устанавливаемый APK. Для iOS зарегистрируйте Bundle ID `org.studentlab.studentsLab`, добавьте `GoogleService-Info.plist` в цель Runner и внесите значение `REVERSED_CLIENT_ID` в URL Types для Google.
 3. Добавьте `studentslab://auth` в **Supabase → Authentication → URL Configuration → Redirect URLs**. Этот адрес уже внесён в конфигурацию Android и iOS.
-4. Для проекта из репозитория запустите `flutter run -d chrome` или `flutter run` с Android-устройством. При запуске с собственными сервисами переопределите публичную конфигурацию из `mobile/lib/cloud_config.dart`. Параметр `GOOGLE_SERVER_CLIENT_ID` содержит Web OAuth Client ID Google, если он не подхватывается из платформенной конфигурации.
+4. Для проекта из репозитория запустите `flutter run -d chrome` или `flutter run` с Android-устройством. При запуске с собственными сервисами переопределите публичную конфигурацию из `mobile/lib/core/config/app_config.dart`. Параметр `GOOGLE_SERVER_CLIENT_ID` содержит Web OAuth Client ID Google, если он не подхватывается из платформенной конфигурации.
 
 ```powershell
 flutter run --dart-define=FIREBASE_DATABASE_URL=https://studyflutter-6a402-default-rtdb.europe-west1.firebasedatabase.app --dart-define=GOOGLE_SERVER_CLIENT_ID=REPLACE.apps.googleusercontent.com --dart-define=OAUTH_URL=https://oauth.example.com

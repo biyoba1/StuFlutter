@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:students_lab/add_student_page.dart';
+import 'package:students_lab/features/students/student_form_page.dart';
 
 void main() {
   testWidgets('keeps form data after a failed save and returns after a retry', (
@@ -14,8 +14,8 @@ void main() {
             body: TextButton(
               onPressed: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(
-                  builder: (_) => AddStudentPage(
-                    save: (row) async {
+                  builder: (_) => StudentFormPage(
+                    onSave: (row) async {
                       writes.add(row);
                       if (writes.length == 1) throw StateError('Ошибка записи');
                     },
@@ -32,7 +32,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextFormField);
-    final addButton = find.widgetWithText(FilledButton, 'Добавить студента');
+    final addButton = find.text('Добавить студента');
     await tester.enterText(fields.at(0), '  Анна  ');
     await tester.enterText(fields.at(1), 'Информатика');
     await tester.enterText(fields.at(2), '2201');
