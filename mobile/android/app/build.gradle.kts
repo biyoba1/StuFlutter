@@ -33,6 +33,16 @@ android {
         versionName = flutter.versionName
     }
 
+    providers.environmentVariable("STUFLUTTER_DEBUG_KEYSTORE").orNull?.let { keystore ->
+        val ciSigning = signingConfigs.create("ciDebug") {
+            storeFile = file(keystore)
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+        buildTypes.getByName("debug").signingConfig = ciSigning
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

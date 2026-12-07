@@ -60,21 +60,33 @@ jobs:
       - run: flutter pub get --enforce-lockfile
         working-directory: mobile
       - name: Restore StuFlutter debug signing key
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: restore_debug_key
+        if: github.repository == 'biyoba1/StuFlutter' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           DEBUG_KEYSTORE_B64: ${{ secrets.STUFLUTTER_DEBUG_KEYSTORE_B64 }}
         run: |
-          if [ -z "$DEBUG_KEYSTORE_B64" ]; then
-            exit 0
-          fi
+          : "${DEBUG_KEYSTORE_B64:?Set the STUFLUTTER_DEBUG_KEYSTORE_B64 repository secret}"
           umask 077
-          android_user_dir="${ANDROID_USER_HOME:-$HOME/.android}"
-          mkdir -p "$android_user_dir"
-          install -m 600 /dev/null "$android_user_dir/debug.keystore"
-          printf '%s' "$DEBUG_KEYSTORE_B64" | base64 --decode > "$android_user_dir/debug.keystore"
-          keytool -list -keystore "$android_user_dir/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          keystore="$(mktemp "$RUNNER_TEMP/stuflutter-debug.XXXXXXXX")"
+          printf '%s' "$DEBUG_KEYSTORE_B64" | base64 --decode > "$keystore"
+          keytool -list -keystore "$keystore" -storepass android -alias androiddebugkey >/dev/null
+          printf 'STUFLUTTER_DEBUG_KEYSTORE=%s\n' "$keystore" >> "$GITHUB_ENV"
       - run: flutter build apk --debug --no-pub
         working-directory: mobile
+      - name: Verify the Firebase-registered APK signer
+        if: steps.restore_debug_key.outcome == 'success'
+        env:
+          REGISTERED_SHA256: 926f5ac4bfd2934b23809684f554c22401691812dc2428d0a07ba7daa52aeb50
+        run: |
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          apk=mobile/build/app/outputs/flutter-apk/app-debug.apk
+          certificates="$("$apksigner" verify --print-certs "$apk")"
+          actual="$(sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' <<< "$certificates")"
+          if [[ "$actual" != "$REGISTERED_SHA256" ]]; then
+            echo "::error::APK signer SHA-256 is $actual, expected $REGISTERED_SHA256"
+            exit 1
+          fi
+          echo "Verified APK signer SHA-256: $actual"
       - uses: actions/upload-artifact@v4
         with:
           name: students-android
