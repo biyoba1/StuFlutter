@@ -51,6 +51,7 @@ footer { padding:12px 0 20px; color:var(--muted); font-size:13px; text-align:cen
 <div class="brand"><span class="brand-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v6c4 3 8 3 12 0v-6M22 9v7"/></svg></span> StuFlutter</div>
 <h1>Студенты</h1>
 <p>Добавьте студента и сравните ручное обновление со списком, который меняется сам.</p>
+<p><a href="./flutter/">Открыть версию на Flutter</a></p>
 </header>
 <section>
 <div class="section-heading"><span class="step" aria-hidden="true">01</span><h2>Подключение</h2></div>
@@ -70,9 +71,8 @@ footer { padding:12px 0 20px; color:var(--muted); font-size:13px; text-align:cen
 <div id="login" class="row">
 <button data-provider="github">GitHub</button>
 <button data-provider="google">Google / Gmail</button>
-<button data-provider="apple">Apple</button>
-<button data-provider="yandex">Яндекс ID</button>
-<button data-provider="vk">VK ID</button>
+<button data-provider="yandex" disabled>Яндекс ID</button>
+<button data-provider="vk" disabled>VK ID</button>
 </div>
 <form id="email-form" hidden>
 <label>Email<input name="email" type="email" autocomplete="username" placeholder="you@example.com" required></label>
@@ -123,7 +123,8 @@ const methods = {
 const query = new URLSearchParams(location.search);
 mode.value = Object.hasOwn(methods, query.get('mode')) ? query.get('mode') : 'supabase-manual';
 demo.checked = query.get('cloud') === '0';
-const providers = {github:'GitHub', google:'Google', apple:'Apple', yandex:'Яндекс ID', vk:'VK ID'};
+const providers = {github:'GitHub', google:'Google', yandex:'Яндекс ID', vk:'VK ID'};
+const externalProviders = new Set(['yandex','vk']);
 let adapter, user, stopAuth, stopData, version = 0, view = 0, readNumber = 0;
 let emailBusy = false;
 const cloud = new Map();
@@ -230,7 +231,6 @@ async function makeFirebase() {
       const options = {
         github: () => new auth.GithubAuthProvider(),
         google: () => new auth.GoogleAuthProvider(),
-        apple: () => new auth.OAuthProvider('apple.com'),
       };
       await auth.signInWithPopup(session,options[provider]());
     },
@@ -299,12 +299,20 @@ function showUser(next) {
   } else void read();
 }
 
+function updateLoginButtons() {
+  const externalAvailable = mode.value.startsWith('firebase-') && (demo.checked || config.oauthServer);
+  for (const button of $('login').querySelectorAll('button[data-provider]')) {
+    button.disabled = !adapter || (externalProviders.has(button.dataset.provider) && !externalAvailable);
+  }
+}
+
 async function connect() {
   const current = ++version;
   stopAuth?.();
   $('email-form').reset();
   showUser(null);
   adapter = undefined;
+  updateLoginButtons();
   const service = mode.value.split('-')[0];
   $('method').textContent = methods[mode.value];
   $('status').textContent = 'Подключение…';
@@ -317,6 +325,7 @@ async function connect() {
     const instance = demo.checked ? localAdapter(service) : await cloud.get(service);
     if (current !== version) return;
     adapter = instance;
+    updateLoginButtons();
     const status = $('status');
     status.textContent = demo.checked ? 'Учебные данные этого браузера. Кнопки имитируют вход.'
       : service === 'supabase' ? 'Войдите по email или создайте аккаунт. После регистрации подтвердите почту.' : 'Облачный режим';
@@ -365,13 +374,11 @@ async function finishExternal() {
 
 $('login').onclick = async event => {
   const provider = event.target.dataset.provider;
-  if (!provider) return;
+  if (!provider || event.target.disabled || !adapter) return;
   try {
-    if (!demo.checked && ['yandex','vk'].includes(provider)) {
-      if (!mode.value.startsWith('firebase') || !adapter) throw new Error('Для Яндекс ID и VK ID выберите настроенный режим Firebase.');
+    if (!demo.checked && externalProviders.has(provider)) {
       await externalLogin(provider);
     } else {
-      if (!adapter) throw new Error('Сначала настройте подключение к базе.');
       await adapter.login(provider);
       if (adapter?.linkGithub) $('status').textContent = 'Облачный режим';
     }

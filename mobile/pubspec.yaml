@@ -1,7 +1,7 @@
 name: students_lab
 description: Учебное приложение Студенты
 publish_to: none
-version: 1.0.0+1
+version: 1.0.0+4
 environment:
   sdk: ^3.8.0
 dependencies:
@@ -11,6 +11,7 @@ dependencies:
   firebase_core: ^4.0.0
   firebase_auth: ^6.0.0
   firebase_database: ^12.0.0
+  get: ^4.7.3
   google_sign_in: ^7.2.0
   flutter_web_auth_2: ^5.0.0
   crypto: ^3.0.6
@@ -19,3 +20,5 @@ flutter:
   uses-material-design: true
 dev_dependencies:
   flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

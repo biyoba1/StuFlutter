@@ -31,7 +31,7 @@ node preview.cjs
 
 1. Создайте проект в [Supabase Dashboard](https://supabase.com/dashboard). В SQL Editor выполните `setup/supabase.sql`. Скрипт создаёт отдельную таблицу `public.lab_students`, выдаёт вошедшим пользователям права на чтение и добавление, включает RLS и добавляет таблицу в публикацию `supabase_realtime`.
 2. Укажите Project URL и publishable key в `config.supabaseUrl` и `config.supabaseKey` внутри `docs/index.html`.
-3. В **Authentication → URL Configuration** укажите адрес сайта и разрешите возврат на адрес страницы. При точной настройке добавьте варианты URL с `?cloud=1&mode=supabase-manual` и `?cloud=1&mode=supabase-live`. Для Flutter добавьте `studentslab://auth`.
+3. В **Authentication → URL Configuration** укажите адрес сайта и разрешите возврат на адрес страницы. При точной настройке добавьте варианты URL с `?cloud=1&mode=supabase-manual` и `?cloud=1&mode=supabase-live`. Для Flutter Web добавьте `https://biyoba1.github.io/StuFlutter/flutter/`, для Flutter на телефоне — `studentslab://auth`.
 4. В **Authentication → Sign In / Providers** используется Email. Подтверждение email остаётся включённым. Для отправки писем произвольным пользователям настройте собственный SMTP; встроенный почтовый сервис Supabase предназначен для ограниченного тестирования. Вариант Supabase в приложении использует email и пароль; настройки социальных провайдеров для него не нужны.
 
 ## 3. Firebase
@@ -39,7 +39,7 @@ node preview.cjs
 1. В [Firebase Console](https://console.firebase.google.com/) войдите в Google, создайте проект и выберите **Project settings → Your apps → Web (`</>`) → Register app**. Analytics для задания можно оставить выключенным.
 2. Создайте **Realtime Database** в Locked mode. На вкладке **Rules** опубликуйте `setup/database.rules.json` для нового проекта. В существующем проекте добавьте ветку `lab_students` к своим правилам, сохранив правила других веток. Для ограничения прав на `lab_students` корень не должен предоставлять широкий доступ. Правила из примера позволяют вошедшим читать учебный список и создавать новые записи с тремя полями.
 3. Скопируйте `firebaseConfig` своего Web App в `config.firebase` внутри `docs/index.html`. Включите в него `databaseURL` из Realtime Database.
-4. В **Authentication → Sign-in method** включите Google, GitHub и Apple. GitHub и Apple настраиваются отдельными OAuth-данными и Firebase callback вида `https://PROJECT.firebaseapp.com/__/auth/handler`. Для Apple потребуются реквизиты Apple Developer, перечисленные в инструкции Firebase. В **Authentication → Settings → Authorized domains** добавьте `USERNAME.github.io`, а для локального облачного запуска добавьте имя хоста, которое используете в браузере. [Google](https://firebase.google.com/docs/auth/web/google-signin) · [GitHub](https://firebase.google.com/docs/auth/web/github-auth) · [Apple](https://firebase.google.com/docs/auth/web/apple).
+4. В **Authentication → Sign-in method** включите Google и GitHub. Для GitHub настройте OAuth-приложение и Firebase callback вида `https://PROJECT.firebaseapp.com/__/auth/handler`. В **Authentication → Settings → Authorized domains** добавьте `USERNAME.github.io`, а для локального облачного запуска добавьте имя хоста, которое используете в браузере. [Google](https://firebase.google.com/docs/auth/web/google-signin) · [GitHub](https://firebase.google.com/docs/auth/web/github-auth).
 5. Используйте собственные проекты. На скриншотах преподавателя видны пример конфигурации и база `students`, а в этом проекте используется отдельная ветка `lab_students`. В клиентский HTML помещается публичная конфигурация. Сервисный ключ Firebase и OAuth-секреты хранятся на сервере или в кабинетах провайдеров.
 
 ## 4. Яндекс ID и VK ID
@@ -48,30 +48,37 @@ node preview.cjs
 
 1. Создайте приложения в [Яндекс OAuth](https://oauth.yandex.ru/client/new) и [VK ID](https://id.vk.ru/about/business). Для Яндекса нужен доступ `login:info`. Зарегистрируйте точные HTTPS callback URL `https://ВАШ-СЕРВЕР/callback/yandex` и `https://ВАШ-СЕРВЕР/callback/vk` соответственно. Для VK укажите домен сервера и веб-платформу.
 2. Разместите папку `oauth` на Node.js-хостинге с HTTPS. Скопируйте `.env.example` в `.env`. Заполните `PUBLIC_ORIGIN`, `WEB_RETURN`, данные Яндекс/VK и подключите Firebase Admin с учётными данными **того же** Firebase-проекта. Для учебного запуска используйте один экземпляр сервера, поскольку незавершённые входы и одноразовые коды находятся в памяти процесса.
-3. Из `oauth` выполните `npm ci`, затем `npm start`. Запрос `GET /health` должен вернуть `{"ok":true}`. Укажите `config.oauthServer` в HTML и `OAUTH_URL` при запуске Flutter. На GitHub Pages публикуется только папка `docs`.
+3. Из `oauth` выполните `npm ci`, затем `npm start`. Запрос `GET /health` должен вернуть `{"ok":true}`. Укажите `config.oauthServer` в HTML и `OAUTH_URL` при запуске Flutter для Android или iOS. На GitHub Pages OAuth-сервер остаётся внешним. Кнопки Яндекс ID и VK ID на сайте доступны в HTML-демо.
 
 Документация: [Яндекс ID](https://yandex.ru/dev/id/doc/ru/codes/code-url), [VK ID SDK](https://github.com/VKCOM/vkid-web-sdk/blob/master/src/auth/auth.ts), [Firebase custom tokens](https://firebase.google.com/docs/auth/admin/create-custom-tokens).
 
 ## 5. GitHub Pages
 
-1. В ветке `main` стартовая страница находится в `docs/index.html`.
-2. В **Settings → Pages → Build and deployment** выберите **Deploy from a branch**, `main` и `/docs`.
-3. Проверьте адрес из Pages, обычно `https://biyoba1.github.io/StuFlutter/`. Для прямого открытия настроенного облачного режима добавьте к адресу `?cloud=1&mode=firebase-live`. [Инструкция GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+1. В **Settings → Pages → Build and deployment → Source** выберите **GitHub Actions**.
+2. Запустите **Flutter Web and APK** на ветке `main`. Workflow собирает Flutter Web и публикует его по адресу `https://biyoba1.github.io/StuFlutter/flutter/`. HTML-демо из `docs` доступно по адресу `https://biyoba1.github.io/StuFlutter/`.
+3. После сборки в **Actions → Flutter Web and APK → Artifacts** можно скачать `students-android` с файлом `app-debug.apk`. [Инструкция GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## 6. Flutter
 
 В `mobile` находятся код приложения и зависимости. Для Android нужны Flutter SDK, Android SDK и эмулятор или телефон. Для iOS нужны macOS и Xcode.
 
 1. Выполните `flutter pub get` из папки `mobile`. Проекты Android и iOS уже находятся в репозитории.
-2. Для Firebase зарегистрируйте Android App с package name `org.studentlab.students_lab`, добавьте SHA-1/SHA-256 сертификата сборки и положите `google-services.json` в `mobile/android/app/`. Gradle подключит Google Services, когда файл присутствует. Для iOS зарегистрируйте Bundle ID `org.studentlab.studentsLab`, добавьте `GoogleService-Info.plist` в цель Runner и внесите значение `REVERSED_CLIENT_ID` в URL Types для Google. Для входа через Apple настройте Sign in with Apple capability в Xcode.
+2. Для Android уже указана публичная конфигурация проекта `studyflutter-6a402`. При сборке со своим Firebase-проектом зарегистрируйте Android App с package name `org.studentlab.students_lab`, положите `google-services.json` в `mobile/android/app/` или задайте его содержимое в секрете Actions `FIREBASE_ANDROID_CONFIG`. Firebase Auth для Google нужно добавить SHA-1/SHA-256 того сертификата, которым подписан устанавливаемый APK. Для iOS зарегистрируйте Bundle ID `org.studentlab.studentsLab`, добавьте `GoogleService-Info.plist` в цель Runner и внесите значение `REVERSED_CLIENT_ID` в URL Types для Google.
 3. Добавьте `studentslab://auth` в **Supabase → Authentication → URL Configuration → Redirect URLs**. Этот адрес уже внесён в конфигурацию Android и iOS.
-4. Запустите с публичной конфигурацией проекта. Параметр `GOOGLE_SERVER_CLIENT_ID` содержит Web OAuth Client ID Google, если он не подхватывается из платформенной конфигурации. Параметр `OAUTH_URL` нужен для Яндекса и VK.
+4. Для проекта из репозитория запустите `flutter run -d chrome` или `flutter run` с Android-устройством. При запуске с собственными сервисами переопределите публичную конфигурацию из `mobile/lib/cloud_config.dart`. Параметр `GOOGLE_SERVER_CLIENT_ID` содержит Web OAuth Client ID Google, если он не подхватывается из платформенной конфигурации.
 
 ```powershell
 flutter run --dart-define=FIREBASE_DATABASE_URL=https://studyflutter-6a402-default-rtdb.europe-west1.firebasedatabase.app --dart-define=GOOGLE_SERVER_CLIENT_ID=REPLACE.apps.googleusercontent.com --dart-define=OAUTH_URL=https://oauth.example.com
 ```
 
 [Flutter и Firebase](https://firebase.google.com/docs/flutter/setup) · [Вход через провайдеров во Flutter](https://firebase.google.com/docs/auth/flutter/federated-auth) · [Глубокие ссылки Supabase](https://supabase.com/docs/guides/auth/native-mobile-deep-linking)
+
+### Демонстрация критериев Flutter
+
+- **FutureBuilder.** Войдите в ручном режиме и нажмите «Обновить список». `FutureBuilder` показывает загрузку, ошибку или записи. В режиме Realtime список обновляется по существующей подписке.
+- **Navigator.** «Добавить студента» открывает экран формы. Успешная запись возвращает к списку. При ошибке введённые поля остаются в форме.
+- **Firebase Auth.** Выберите один из режимов Firebase и проверьте отдельно Google и GitHub. Между проверками выйдите из аккаунта.
+- **GetX и HTTP.** Откройте «HTTP · GetX». Контроллер делает `GET` к JSONPlaceholder и меняет состояния `.obs`. `Obx` отображает загрузку, ошибку и список тестовых пользователей. Экран доступен до входа.
 
 ## 7. Как работает Realtime
 
