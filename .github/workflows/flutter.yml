@@ -75,18 +75,35 @@ jobs:
         working-directory: mobile
       - name: Verify the Firebase-registered APK signer
         if: steps.restore_debug_key.outcome == 'success'
+        shell: python
         env:
           REGISTERED_SHA256: 926f5ac4bfd2934b23809684f554c22401691812dc2428d0a07ba7daa52aeb50
         run: |
-          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-          apk=mobile/build/app/outputs/flutter-apk/app-debug.apk
-          certificates="$("$apksigner" verify --print-certs "$apk")"
-          actual="$(sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' <<< "$certificates")"
-          if [[ "$actual" != "$REGISTERED_SHA256" ]]; then
-            echo "::error::APK signer SHA-256 is $actual, expected $REGISTERED_SHA256"
-            exit 1
-          fi
-          echo "Verified APK signer SHA-256: $actual"
+          import hashlib
+          import os
+          import re
+          import ssl
+          import subprocess
+          from pathlib import Path
+
+          apksigner = Path(os.environ["ANDROID_HOME"], "build-tools/37.0.0/apksigner")
+          apk = "mobile/build/app/outputs/flutter-apk/app-debug.apk"
+          version = subprocess.check_output([apksigner, "version"], text=True).strip()
+          result = subprocess.run([apksigner, "verify", "--print-certs-pem", apk],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          begin, end = "-----BEGIN CERTIFICATE-----", "-----END CERTIFICATE-----"
+          certificates = re.findall(begin + r"\s+[A-Za-z0-9+/=\s]+" + end, result.stdout)
+          print(f"{apksigner} version {version} returned {len(certificates)} certificate(s)", flush=True)
+          if result.returncode:
+              raise SystemExit(result.stdout)
+          if not certificates or not (result.stdout.count(begin) == len(certificates) == result.stdout.count(end)):
+              raise SystemExit("Expected complete PEM certificates in apksigner output")
+
+          fingerprints = {hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest() for pem in certificates}
+          expected = os.environ["REGISTERED_SHA256"]
+          if fingerprints != {expected}:
+              raise SystemExit(f"APK signer SHA-256: {', '.join(sorted(fingerprints))}, expected {expected}")
+          print(f"Verified APK signer SHA-256: {expected}")
       - uses: actions/upload-artifact@v4
         with:
           name: students-android
